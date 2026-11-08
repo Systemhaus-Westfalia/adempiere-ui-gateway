@@ -30,7 +30,7 @@ RUNNING_CONTAINERS=()
 
 # Sudo detection: use sudo for docker and for calling child scripts if not already root
 if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
-if $SUDO docker ps &>/dev/null; then DOCKER="$SUDO docker"; else DOCKER="docker"; fi
+if docker ps &>/dev/null; then DOCKER="docker"; else DOCKER="$SUDO docker"; fi
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 format_duration() { local s=$1; printf '%dm %ds' $((s / 60)) $((s % 60)); }
