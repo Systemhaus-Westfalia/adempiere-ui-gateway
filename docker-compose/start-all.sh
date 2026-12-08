@@ -44,6 +44,21 @@ else
     echo "Directory \"$PERSISTENTDIR\" exists already: no need to create it."
 fi
 
+
+# Log directories for container log persistence.
+LOG_DIRS=(
+    "postgresql/logs/container_logs/zk/internal"
+    "postgresql/logs/container_logs/zk/docker"
+    "postgresql/logs/container_logs/processor/docker"
+)
+for LOGDIR in "${LOG_DIRS[@]}"; do
+    if [ ! -d "$LOGDIR" ]; then
+        echo "Creating log directory: $LOGDIR"
+        mkdir -p "$LOGDIR"
+    fi
+    chmod 777 "$LOGDIR"
+done
+
 # Environment file to set values on docker compose file.
 # Behavior:
 # - If docker-compose/override.env exists -> generate merged .env using generate-env.sh

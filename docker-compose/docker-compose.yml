@@ -182,11 +182,18 @@ services:
       TZ: ${GENERIC_TIMEZONE}
     volumes:
       - volume_persistent_files:${ADEMPIERE_ZK_PERSISTENT_FILES_PATH_ON_CONTAINER}    # Persistent Directory for files to be copied.
+      - volume_zk_log_internal:/opt/Adempiere/log                                      # ZK internal log (ADempiere/Jetty)
     # ports:
     #  - ${ADEMPIERE_ZK_EXTERNAL_PORT}:${ADEMPIERE_ZK_PORT}
     networks:
       - adempiere_network
       # - other_external_network  # DISABLED: Uncomment to enable external network connectivity
+
+    logging:
+      driver: "local"
+      options:
+        max-size: "${LOG_MAX_SIZE}"
+        max-file: "${LOG_MAX_FILES}"
 
 
 
@@ -282,6 +289,12 @@ services:
     networks:
       - adempiere_network
       # - other_external_network  # DISABLED: Uncomment to enable external network connectivity
+
+    logging:
+      driver: "local"
+      options:
+        max-size: "${LOG_MAX_SIZE}"
+        max-file: "${LOG_MAX_FILES}"
 
   dkron-scheduler:
     image: ${DKRON_IMAGE}
@@ -786,6 +799,12 @@ volumes:
       type: none
       o: bind
       device: ${POSTGRES_BACKUP_PATH_ON_HOST} # Must be created on host before calling docker compose. Backups must be copied here to be restored.
+  volume_zk_log_internal:
+    name: ${ZK_LOG_INTERNAL_VOLUME}
+    driver_opts:
+      type: none
+      o: bind
+      device: ${ADEMPIERE_ZK_LOG_INTERNAL_PATH_ON_HOST} # ZK internal log directory; must be created on host before starting.
   volume_persistent_files:
     name: ${PERSISTENT_FILES_VOLUME}
     driver_opts:
