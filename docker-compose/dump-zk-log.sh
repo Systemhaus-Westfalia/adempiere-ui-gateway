@@ -23,15 +23,19 @@ if [ -z "$FILES" ]; then
 fi
 
 TIMESTAMP=$(date +"%H%M%S")
+CURRENT_FILE=$(docker exec "${ADEMPIERE_ZK_CONTAINER_NAME}" ls -t /opt/Adempiere/log/ 2>/dev/null | head -1)
+
 COPIED=0
 DUMPED=0
 for FILE in $FILES; do
     DEST="${ADEMPIERE_ZK_LOG_INTERNAL_PATH_ON_HOST}/${FILE}"
     if [ -f "$DEST" ]; then
-        BASENAME="${FILE%.log}"
-        DUMP_DEST="${ADEMPIERE_ZK_LOG_INTERNAL_PATH_ON_HOST}/${BASENAME}_dump_${TIMESTAMP}.log"
-        docker exec "${ADEMPIERE_ZK_CONTAINER_NAME}" cat "/opt/Adempiere/log/${FILE}" > "$DUMP_DEST"
-        DUMPED=$((DUMPED+1))
+        if [ "$FILE" = "$CURRENT_FILE" ]; then
+            BASENAME="${FILE%.log}"
+            DUMP_DEST="${ADEMPIERE_ZK_LOG_INTERNAL_PATH_ON_HOST}/${BASENAME}_dump_${TIMESTAMP}.log"
+            docker exec "${ADEMPIERE_ZK_CONTAINER_NAME}" cat "/opt/Adempiere/log/${FILE}" > "$DUMP_DEST"
+            DUMPED=$((DUMPED+1))
+        fi
     else
         docker exec "${ADEMPIERE_ZK_CONTAINER_NAME}" cat "/opt/Adempiere/log/${FILE}" > "$DEST"
         COPIED=$((COPIED+1))
